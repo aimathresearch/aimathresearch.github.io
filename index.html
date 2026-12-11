@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI and Mathematics Research</title>
+<meta name="description" content="A monthly report series on how AI is affecting mathematical research: a timeline of the open problems on which results were claimed with AI help, with the rating of each development and links to the reports.">
+<style>
+  #keyb { font: inherit; font-size: 14px; padding: 3px 12px; border: 1px solid #2b6cb0; color: #2b6cb0; border-radius: 999px; background: #fff; cursor: pointer; white-space: nowrap; }
+  #keyb.on { background: #2b6cb0; color: #fff; }
+  #srch { display: flex; align-items: center; gap: 6px; }
+  #q { font: inherit; font-size: 14px; width: 170px; padding: 4px 10px; border: 1px solid #b8c2cc; border-radius: 999px; outline: none; }
+  #q:focus { border-color: #2b6cb0; box-shadow: 0 0 0 2px rgba(43,108,176,.2); }
+  #qn { font-size: 12.5px; color: #5f6b7a; white-space: nowrap; min-width: 0; }
+  #qb { display: none; border: none; background: none; color: #2b6cb0; cursor: pointer; padding: 4px; }
+  .dot.dim { opacity: .12; }
+  body.phone #qb { display: block; } body.phone #q, body.phone #qn { display: none; }
+  body.phone #srch.open { position: absolute; inset: 0; background: #fff; padding: 0 12px; z-index: 2; }
+  body.phone #srch.open #q { display: block; flex: 1; width: auto; min-width: 0; font-size: 16px; } body.phone #srch.open #qn { display: inline; }
+  /* opening panel: on short screens its text flows into further columns to the right, never cut off */
+  .intro { position: absolute; left: 0; top: 0; bottom: 0; box-sizing: border-box; padding: 24px 30px 18px 26px; background: #fff;
+           border-right: 1px solid #dde3ea; z-index: 5; column-width: 440px; column-gap: 40px; column-fill: auto; }
+  .intro > div { break-inside: avoid; margin-bottom: 10px; }
+  .lede { font-size: 17px; line-height: 1.5; margin-top: 4px; }
+  #hd h1.ttl { margin: 0; font-weight: 400; }
+  .intro .sub { font-size: 17.5px; color: #5f6b7a; margin: 0; line-height: 1.35; }
+  .intro p { margin: 0 0 10px; font-size: 15.5px; }
+  .cta { display: inline-block; margin: 4px 6px 4px 0; padding: 7px 12px; border-radius: 999px; background: #2b6cb0; color: #fff !important;
+         text-decoration: none !important; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .cta.ghost { background: #fff; color: #2b6cb0 !important; border: 1px solid #2b6cb0; }
+  .muted { color: #5f6b7a; }
+  .keyh { font: 400 20px/1.2 Newsreader, Georgia, serif; margin: 0 0 6px; }
+  .sym { display: grid; grid-template-columns: 28px 1fr; gap: 3px 8px; align-items: center; font-size: 14px; }
+  .codes { font-size: 13px; line-height: 1.38; } .codes div { margin-bottom: 4px; }
+  .outro { position: absolute; top: 0; bottom: 0; box-sizing: border-box; padding: 24px 30px; background: #fff; border-left: 1px solid #dde3ea; z-index: 5; overflow-y: auto; }
+  .outro h2 { font: 400 30px/1.1 Newsreader, Georgia, serif; margin: 10px 0 12px; }
+  .outro p { font-size: 15.5px; margin: 0 0 12px; }
+  .outro h3 { font-size: 16px; font-weight: 600; margin: 20px 0 6px; }
+  .mh { position: absolute; z-index: 3; white-space: nowrap; font-size: 14px; color: #5f6b7a; }
+  .mh b { font: 400 26px/1 Newsreader, Georgia, serif; color: #1f2933; margin-right: 6px; }
+  .mh a { color: #2b6cb0; text-decoration: none; font-weight: 600; } .mh a:hover { text-decoration: underline; }
+  .mh .mirror { font-weight: 400; color: #5f6b7a; font-size: 12.5px; }
+  /* decks of cards */
+  .deck { position: absolute; z-index: 2; }
+  .deck .sh { position: absolute; border: 1px solid #dde3ea; border-radius: 8px; background: #fff; }
+  .deck .card { position: absolute; left: 0; top: 0; right: 0; bottom: 30px; overflow: hidden; }
+  .deck .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5f6b7a; }
+  .deck .bar button { font: inherit; font-size: 13px; border: 1px solid #cfd6de; background: #fff; border-radius: 999px; padding: 0 9px; height: 22px; cursor: pointer; color: #1f2933; }
+  .deck .bar .all { margin-left: auto; }
+  .deck .card { touch-action: pan-y; }
+  body.phone .deck .card { bottom: 40px; } body.phone .deck .bar { height: 34px; font-size: 14px; }
+  body.phone .deck .bar button { height: 32px; min-width: 40px; padding: 0 12px; font-size: 16px; }
+  .card .kd { font-size: 13px; color: #5f6b7a; padding: 6px 0 2px; }
+  .card .yr { font: 400 28px/1 Newsreader, Georgia, serif; } .card .yr small { font: 13px Arial, sans-serif; color: #5f6b7a; margin-left: 4px; }
+  .card .pn { font-weight: 700; font-size: 14.5px; line-height: 1.25; margin: 5px 0 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .card .pp, .card .cl { font-size: 12.5px; color: #5f6b7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .cl { color: #1f2933; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 4px; }
+  .card .dv { font-size: 12.5px; color: #3e4c59; margin-top: 3px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .card .rt { font-size: 12px; line-height: 1.45; color: #5f6b7a; margin-top: 5px; }
+  .card .lk { position: absolute; left: 11px; right: 11px; bottom: 7px; font-size: 13px; display: flex; justify-content: space-between; }
+  .card .lk .mirror { color: #5f6b7a; font-size: 12px; }
+  #allpop { position: fixed; left: 4vw; right: 4vw; bottom: 3vh; top: 22vh; background: #f6f8fa; border: 1px solid #cfd6de; border-radius: 12px; z-index: 40;
+            box-shadow: 0 16px 40px rgba(0,0,0,.25); display: none; flex-direction: column; }
+  #allpop .head { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dde3ea; background: #fff; border-radius: 12px 12px 0 0; }
+  #allpop .head b { font: 400 22px Newsreader, Georgia, serif; }
+  #allpop .grid { overflow-y: auto; padding: 14px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+  #allpop .grid .card { position: relative; height: 236px; }
+  #allpop .x, #keypop .x { border: none; background: none; font-size: 24px; cursor: pointer; color: #5f6b7a; }
+  #keypop { position: fixed; top: 64px; right: 20px; width: min(560px, 92vw); max-height: calc(100vh - 90px); overflow-y: auto; background: #fff; z-index: 45;
+            border: 1px solid #cfd6de; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 18px 22px; font-size: 14.5px; display: none; box-sizing: border-box; }
+  #mirpop { position: fixed; top: 64px; left: 20px; width: min(380px, 92vw); background: #fff; z-index: 45; border: 1px solid #cfd6de; border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 16px 20px; font-size: 14.5px; display: none; box-sizing: border-box; }
+  #mirpop h3 { font: 400 22px/1.2 Newsreader, Georgia, serif; margin: 0 0 6px; } #mirpop ul { margin: 8px 0 0; padding-left: 18px; } #mirpop li { margin: 3px 0; }
+  #mirpop .x { float: right; border: none; background: none; font-size: 24px; cursor: pointer; color: #5f6b7a; }
+  .mirl { font-size: 14px; color: #5f6b7a; margin-left: 4px; white-space: nowrap; }
+  #keypop h3 { font: 400 22px/1.2 Newsreader, Georgia, serif; margin: 0 0 8px; } #keypop p { margin: 0 0 9px; } #keypop .x { float: right; }
+  @media (max-width: 1350px) { #hd .ttl small { display: none; } }
+  @media (max-width: 1320px) { #q { width: 130px; } }
+  @media (max-width: 1180px) { #mini { display: none; } #hd { gap: 12px; } #mjump button { padding: 3px 8px; } }
+  @media (max-width: 960px) { #hd .ttl { font-size: 18px; } }
+  /* phone: vertical page, time runs downwards */
+  body.phone #mjump, body.phone #mini, body.phone #hd .ttl small { display: none; }
+  body.phone #hd { gap: 10px; padding: 0 12px; } body.phone #hd .ttl { font-size: 18px; white-space: normal; line-height: 1.1; }
+  body.phone #sc { overflow-x: hidden; overflow-y: auto; }
+  body.phone .intro { position: static; column-width: auto; height: auto; border-right: none; border-bottom: 1px solid #dde3ea; padding: 18px 16px; }
+
+  body.phone .outro { position: static; border-left: none; border-top: 1px solid #dde3ea; padding: 20px 16px 40px; }
+  body.phone .mh { left: 0; right: 0; padding: 10px 12px 6px; background: rgba(255,255,255,.94); border-top: 1px solid #dde3ea; white-space: normal; }
+  body.phone .mh b { font-size: 24px; }
+</style>
+</head>
+<body>
+<div id="hd"><h1 class="ttl">AI and Mathematics Research</h1>
+  <nav id="mjump"></nav><button id="keyb">Key to the ratings</button>
+  <div id="srch"><button id="qb" aria-label="Search" title="Search"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="10.2" y1="10.2" x2="15" y2="15" stroke="currentColor" stroke-width="1.8"/></svg></button><input id="q" type="search" placeholder="Search the cards" aria-label="Search the cards" autocomplete="off"><span id="qn"></span></div><div id="mini"></div></div>
+<div id="sc"><div id="wide"></div></div>
+<div id="allpop"><div class="head"><b id="allt"></b><button class="x" onclick="closeAll()">×</button></div><div class="grid vscroll" id="allg"></div></div>
+<div id="mirpop"><button class="x" onclick="toggleMirror(false)">×</button>
+  <h3>Mirror</h3><p class="muted">Copies of the latest version of each report, served from this site, for when Zenodo is unavailable. The DOI links remain the reference.</p>
+  <ul id="mirlist"></ul></div>
+<div id="keypop"><button class="x" onclick="toggleKey(false)">×</button>
+  <h3>How developments are rated</h3>
+  <p>Every development is rated [Evidence · Understanding · Autonomy]. These are the definitions printed in every report.</p>
+  <p><b>Evidence</b> (is it true?).
+  <b>A</b> Verified and matched: there is a machine check, either a formal proof (Lean, Isabelle, Rocq, …) that uses only the system's standard axioms or, for an explicit finite object such as a counterexample, a computation that others have reproduced; and an expert (possibly an author), or the human reviewers of a library such as mathlib, has confirmed that the checked statement is the claimed result. The rating applies to what was checked; partial formalizations are stated in the text.
+  <b>B</b> Confirmed by experts: named independent experts have publicly confirmed it, or it has been accepted at a peer-reviewed venue.
+  <b>C</b> Checkable: a preprint, proof, code or formal proof is public, but it has not yet been confirmed as for A or B; this includes formal proofs whose statement nobody has checked against the claim.
+  <b>D</b> Claim only: an announcement, press release, blog or social-media post without a checkable artifact.
+  <b>X</b> Withdrawn or refuted.</p>
+  <p><b>Understanding</b> (does anyone know why it is true?).
+  <b>E</b> Explained: someone other than the claimants has publicly explained why the result holds, in an exposition, a simpler or independent proof, or a talk.
+  <b>P</b> Partial: the proof ideas are given only by the claimants, or others have followed the mechanics without explaining them.
+  <b>O</b> Opaque: only formal code or raw model output, without a human account of the proof ideas.
+  <b>U</b> Unclear.</p>
+  <p><b>Autonomy</b> (how the AI worked).
+  <b>Au</b> autonomous: the AI did the decisive work largely on its own (humans may still have chosen the problem, written the prompt and checked the result);
+  <b>As</b> assisted: the AI worked with substantial human guidance or selection;
+  <b>U</b> unclear, including when the claimant's description is disputed (it is used only when nobody disputes it).</p>
+  <p>Ratings reflect the public evidence available on each report's issue date; this page shows the current ratings from the cumulative index, version <span id="ixv"></span>.</p>
+</div>
+<script src="vendor/d3.min.js"></script>
+<script src="data.js"></script>
+<script>
+document.getElementById("ixv").textContent = DATA.index.version;
+const COMMUNITY = "https://zenodo.org/communities/ai-math-research/";
+// Shared by the horizontal scratch pages (scratch-h1/h2/h3.html): data helpers, cards, scroll engine.
+// Inlined by build_site.py into the page and the scratch pages (HCOMMON placeholder). Needs D3 and DATA.
+document.head.insertAdjacentHTML("beforeend", `<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font: 15px/1.45 "Source Sans 3", "Noto Sans", Arial, Helvetica, sans-serif; color: #1f2933; background: #fff; }
+  #hd { position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 22px; padding: 0 20px;
+        border-bottom: 1px solid #e3e7ec; background: #fff; z-index: 10; }
+  #hd .ttl { font: 400 22px/1.1 Newsreader, "Source Serif 4", Georgia, serif; white-space: nowrap; }
+  #hd .ttl small { font: 13px Arial, sans-serif; color: #a33; margin-left: 8px; }
+  #mjump { display: flex; gap: 6px; }
+  #mjump button { font: inherit; font-size: 14px; padding: 3px 11px; border: 1px solid #cfd6de; border-radius: 999px; background: #fff; cursor: pointer; }
+  #mjump button.on { background: #1f2933; color: #fff; border-color: #1f2933; }
+  #mini { margin-left: auto; cursor: pointer; }
+  #sc { position: absolute; top: 57px; left: 0; right: 0; bottom: 0; overflow-x: auto; overflow-y: hidden; }
+  #wide { position: relative; height: 100%; }
+  #wide > svg { position: absolute; left: 0; top: 0; }
+  .card { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 9px 11px;
+          box-shadow: 0 1px 3px rgba(0,0,0,.05); overflow: hidden; z-index: 2; transition: box-shadow .15s, border-color .15s; }
+  .card.hi { border-color: #e07b00; box-shadow: 0 0 0 2px #e07b00, 0 6px 18px rgba(0,0,0,.12); z-index: 3; }
+  .card .meta { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: #5f6b7a; margin-bottom: 4px; white-space: nowrap; }
+  .card .ds { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .card .ft { position: absolute; left: 11px; right: 11px; bottom: 7px; font-size: 12.5px; color: #5f6b7a; display: flex; justify-content: space-between; }
+  .card a, .chap a { color: #2b6cb0; text-decoration: none; } .card a:hover, .chap a:hover { text-decoration: underline; }
+  .bd { display: inline-block; min-width: 14px; padding: 0 4px; border-radius: 4px; font: 700 11.5px/17px Arial, sans-serif; text-align: center; }
+  .bd.u { background: #eef1f4; color: #1f2933; } .bd.a { border: 1px solid #b8c2cc; color: #1f2933; line-height: 15px; }
+  .tooltip { position: fixed; pointer-events: none; z-index: 20; background: #fff; border: 1px solid #cfd6de; border-radius: 6px;
+             box-shadow: 0 4px 14px rgba(0,0,0,.12); padding: 9px 11px; font-size: 14px; max-width: 380px; display: none; }
+  .dot { cursor: pointer; } .dot.hi { stroke: #e07b00; stroke-width: 2.5px; }
+  #lnk { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; }
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<div class="tooltip" id="tip"></div>`);
+
+const EVC = {A: "#2b6cb0", B: "#8db8e2", C: "#d3e0ee", D: "#f2f4f7", X: "#c0504d"};
+const EVN = {A: "A · machine-checked", B: "B · confirmed by experts", C: "C · checkable", D: "D · claim only", X: "X · withdrawn"};
+const UNN = {E: "explained", P: "partly understood", O: "opaque", U: "unclear"};
+const AUN = {Au: "AI largely alone", As: "AI assisted humans", U: "unclear"};
+const ORDER = {A: 0, B: 1, C: 2, D: 3, X: 4};
+const rows = DATA.rows.slice().sort((a, b) => a.announced < b.announced ? -1 : a.announced > b.announced ? 1 : 0);
+const months = DATA.reports.map(r => r.month);
+const T0 = new Date(months[0] + "-01T00:00");
+const T1 = d3.timeMonth.offset(new Date(months.at(-1) + "-01T00:00"), 1);
+const NDAYS = d3.timeDay.count(T0, T1);
+const dayOf = s => d3.timeDay.count(T0, new Date(s.slice(0, 10) + "T00:00"));
+const monthStart = i => i < months.length ? dayOf(months[i] + "-01") : NDAYS;
+const mlab = m => new Date(m + "-15T12:00").toLocaleString("en-US", {month: "long"});
+const fmtDay = s => new Date(s + "T12:00").toLocaleString("en-US", {month: "short", day: "numeric"});
+const reportOf = m => DATA.reports.find(r => r.month === m);
+const isAB = r => r.evidence === "A" || r.evidence === "B";
+const byEv = (a, b) => ORDER[a.evidence] - ORDER[b.evidence];
+
+const tip = document.getElementById("tip");
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + "px";
+  tip.style.top = (ev.clientY + 16 + h > innerHeight ? ev.clientY - h - 12 : ev.clientY + 16) + "px";
+}
+const hideTip = () => tip.style.display = "none";
+const rowTip = r => `<b>${r.desc}</b><br>${fmtDay(r.announced)} · rating ${r.evidence}·${r.understanding}·${r.autonomy}`;
+
+function badges(r) {
+  const fg = r.evidence === "A" || r.evidence === "X" ? "#fff" : "#1f2933";
+  return `<span class="bd" style="background:${EVC[r.evidence]};color:${fg};${r.evidence === "D" ? "border:1px solid #c9d1da" : ""}" title="Evidence: ${EVN[r.evidence]}">${r.evidence}</span>` +
+         `<span class="bd u" title="Understanding: ${UNN[r.understanding]}">${r.understanding}</span>` +
+         `<span class="bd a" title="Autonomy: ${AUN[r.autonomy]}">${r.autonomy}</span>`;
+}
+function reportLink(m, text) {
+  const rp = reportOf(m);
+  return rp ? `<a href="https://doi.org/${rp.doi}" target="_blank" rel="noopener">${text || mlab(m) + " report"} →</a>` : "";
+}
+
+// Greedy lane packing: each item {x, w} starts at x or later, in the lane where it can start earliest.
+function pack(items, lanes, gap) {
+  const end = new Array(lanes).fill(-Infinity);
+  items.forEach(it => {
+    let best = 0, bs = Infinity;
+    for (let l = 0; l < lanes; l++) { const s = Math.max(end[l] + gap, it.x); if (s < bs - 0.5) { bs = s; best = l; } }
+    it.left = bs; it.lane = best; end[best] = bs + it.w;
+  });
+  return d3.max(items, it => it.left + it.w) || 0;
+}
+
+// Elastic time axis: each day starts where its first card fits, so cards always sit under their date;
+// days without cards get minPx (plus dayExtra(d) for their marks). items: {day, w}; sets left and lane.
+function elastic(items, {lanes, gap, minPx, PAD, dayExtra = () => 0}) {
+  items.sort((a, b) => a.day - b.day);
+  const end = new Array(lanes).fill(PAD - gap), dayX = new Array(NDAYS + 1);
+  let cur = PAD, k = 0;
+  for (let d = 0; d < NDAYS; d++) {
+    const its = [];
+    while (k < items.length && items[k].day === d) its.push(items[k++]);
+    dayX[d] = its.length ? Math.max(cur, Math.min(...end) + gap) : cur;
+    its.forEach(it => {
+      let best = 0; for (let l = 1; l < lanes; l++) if (end[l] < end[best]) best = l;
+      it.left = Math.max(end[best] + gap, dayX[d]); it.lane = best; end[best] = it.left + it.w;
+    });
+    cur = dayX[d] + Math.max(minPx, dayExtra(d));
+  }
+  dayX[NDAYS] = Math.max(cur, Math.max(...end) + gap);
+  const xOfDay = f => { const i = Math.max(0, Math.min(NDAYS - 1, Math.floor(f))); return dayX[i] + (dayX[Math.min(NDAYS, i + 1)] - dayX[i]) * (f - i); };
+  return {width: dayX[NDAYS] + PAD, xOfDay, dayX};
+}
+
+// Full-height backdrop: alternate month bands, month names, weekly ticks under the chart.
+function backdrop(wide, geo, H, chartH) {
+  const svg = d3.select(wide).append("svg").attr("width", geo.width).attr("height", H).style("z-index", 0);
+  months.forEach((m, i) => {
+    const x0 = geo.xOfDay(monthStart(i)), x1 = geo.xOfDay(monthStart(i + 1));
+    if (i % 2) svg.append("rect").attr("x", x0).attr("y", 0).attr("width", x1 - x0).attr("height", H).attr("fill", "#f6f8fa");
+    svg.append("line").attr("x1", x0).attr("x2", x0).attr("y1", 0).attr("y2", H).attr("stroke", "#dde3ea");
+  });
+  svg.append("line").attr("x1", geo.xOfDay(0)).attr("x2", geo.xOfDay(NDAYS)).attr("y1", chartH - 24).attr("y2", chartH - 24).attr("stroke", "#9aa5b1");
+  d3.timeMonday.range(T0, T1).forEach(d => {
+    const x = geo.xOfDay(d3.timeDay.count(T0, d));
+    svg.append("line").attr("x1", x).attr("x2", x).attr("y1", chartH - 24).attr("y2", chartH - 19).attr("stroke", "#9aa5b1");
+    svg.append("text").attr("x", x).attr("y", chartH - 6).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", "#5f6b7a")
+       .text(d3.timeFormat("%b %-d")(d));
+  });
+  return svg;
+}
+
+// Connector line between a chart mark and a card, drawn on top.
+function connector(wide, geo, H) {
+  const svg = d3.select(wide).append("svg").attr("id", "lnk").attr("width", geo.width).attr("height", H).style("z-index", 4);
+  return {
+    show(x1, y1, x2, y2, sideways) {   // sideways: the curve leaves and enters horizontally (phone layout)
+      svg.selectAll("*").remove();
+      const m = sideways ? `C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2}` : `C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2}`;
+      svg.append("path").attr("d", `M${x1},${y1} ${m} ${x2},${y2}`)
+         .attr("fill", "none").attr("stroke", "#e07b00").attr("stroke-width", 1.5).attr("stroke-dasharray", "4 3");
+    },
+    clear() { svg.selectAll("*").remove(); }
+  };
+}
+
+// Scroll engine: build(W, H) draws into #wide and returns {width, xOfDay, px}.
+function horizontalPage(build) {
+  const sc = document.getElementById("sc"), wide = document.getElementById("wide"), nav = document.getElementById("mjump");
+  let geo = null;
+  const MW = 240;
+  nav.innerHTML = months.map(m => `<button data-m="${m}">${mlab(m)}</button>`).join("");
+  nav.querySelectorAll("button").forEach(b => b.onclick = () =>
+    sc.scrollTo({left: geo.xOfDay(dayOf(b.dataset.m + "-01")) - 30, behavior: "smooth"}));
+  const mm = d3.select("#mini").append("svg").attr("width", MW).attr("height", 28);
+  function drawMini() {
+    mm.selectAll("*").remove();
+    const k = MW / geo.width;
+    months.forEach((m, i) => {
+      const x = geo.xOfDay(monthStart(i)) * k;
+      mm.append("line").attr("x1", x).attr("x2", x).attr("y1", 3).attr("y2", 25).attr("stroke", "#c9d1da");
+      mm.append("text").attr("x", x + 3).attr("y", 18).attr("font-size", 10).attr("fill", "#5f6b7a").text(mlab(m).slice(0, 3));
+    });
+    mm.append("rect").attr("class", "vp").attr("y", 2).attr("height", 24).attr("rx", 3).attr("fill", "rgba(43,108,176,.14)").attr("stroke", "#2b6cb0");
+    onScroll();
+  }
+  function onScroll() {
+    const k = MW / geo.width;
+    mm.select("rect.vp").attr("x", sc.scrollLeft * k).attr("width", Math.max(6, sc.clientWidth * k));
+    const mid = sc.scrollLeft + sc.clientWidth / 2;
+    let cur = months[0];
+    months.forEach((m, i) => { if (geo.xOfDay(monthStart(i)) <= mid) cur = m; });
+    nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === cur));
+  }
+  mm.on("click", e => { const [mx] = d3.pointer(e); sc.scrollTo({left: mx * geo.width / MW - sc.clientWidth / 2, behavior: "smooth"}); });
+  sc.addEventListener("scroll", onScroll);
+  sc.addEventListener("wheel", e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.target.closest(".vscroll")) { sc.scrollLeft += e.deltaY; e.preventDefault(); }
+  }, {passive: false});
+  function render() {
+    const frac = geo ? sc.scrollLeft / geo.width : 0;
+    wide.innerHTML = "";
+    geo = build(wide, sc.clientWidth, sc.clientHeight);
+    wide.style.width = geo.width + "px";
+    sc.scrollLeft = frac * geo.width;
+    drawMini();
+  }
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 200); });
+  render();
+  return {scrollToX: x => sc.scrollTo({left: x - sc.clientWidth / 2, behavior: "smooth"}), view: () => [sc.scrollLeft, sc.scrollLeft + sc.clientWidth]};
+}
+
+
+const DARK = "#2b6cb0", LIGHT = "#8db8e2";
+const dec = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+const filled = p => p.evidence === "A" || p.evidence === "B";
+const shade = p => p.evidence === "X" ? "#9aa5b1" : p.evidence === "A" || p.evidence === "C" ? DARK : LIGHT;
+const EVW = {A: "machine-checked", B: "confirmed by experts", C: "checkable, not yet confirmed", D: "claim only", X: "withdrawn"};
+const UNW = {E: "explained by others", P: "partly understood", O: "opaque", U: "understanding unclear"};
+const AUW = {Au: "AI largely alone", As: "AI assisted humans", U: "autonomy unclear"};
+const pts = DATA.points.map(p => ({...p, day: dayOf(p.announced), marker: !!p.kind, years: p.kind ? 0 : p.years}));
+// what a marker's card says instead of "years open"
+const KIND = {"no year": "year posed not yet established", "improvement": "improved bound or algorithm", "known theorem": "known theorem: new proof or formalization",
+  "partial": "partial result", "benchmark": "benchmark or mass release", "new question": "question posed by the authors",
+  "verification": "verification of software", "policy": "policy", "withdrawn": "withdrawn"};
+const MR = 4.5;   // marker size (half-diagonal of the diamond), the same for all
+const latest = DATA.reports.at(-1);
+const longDate = s => new Date(s + "T12:00").toLocaleString("en-US", {month: "long", day: "numeric", year: "numeric"});
+const doiUrl = m => "https://doi.org/" + reportOf(m).doi;
+function toggleKey(on) {
+  const k = document.getElementById("keypop"), b = document.getElementById("keyb");
+  const show = on === undefined ? k.style.display !== "block" : on;
+  k.style.display = show ? "block" : "none"; b.classList.toggle("on", show);
+}
+document.getElementById("keyb").onclick = () => toggleKey();
+function toggleMirror(on) { document.getElementById("mirpop").style.display = on ? "block" : "none"; }
+document.getElementById("mirlist").innerHTML = DATA.reports.slice().reverse().map(r =>
+  `<li><a href="${r.pdf}" target="_blank">${r.title} report</a> <span class="muted">(version ${r.version})</span></li>`).join("") +
+  `<li><a href="${DATA.index.pdf}" target="_blank">Cumulative index</a> <span class="muted">(version ${DATA.index.version})</span></li>`;
+function symbol(kind) {
+  const c = {A: [DARK, true], B: [LIGHT, true], C: [DARK, false], D: [LIGHT, false], dash: ["#777", false]}[kind];
+  if (kind === "mark") return `<svg width="24" height="24"><path d="M12 5.5L18.5 12L12 18.5L5.5 12Z" fill="#fff" stroke="#5f6b7a" stroke-width="1.5"/></svg>`;
+  return `<svg width="24" height="24"><circle cx="12" cy="12" r="9" fill="${c[1] ? c[0] : "none"}" fill-opacity=".9" stroke="${c[0]}" stroke-width="1.5" ${kind === "dash" ? 'stroke-dasharray="3 2"' : ""}/></svg>`;
+}
+
+// One card design, used in the decks and in the "all" view: everything the page says about a problem.
+function cardHTML(p) {
+  const yrs = p.years < 1 ? "<1" : Math.round(p.years);
+  return (p.marker ? `<div class="kd">◆ ${KIND[p.kind]}</div>
+    <div class="pn">${p.problem}</div>` : `<div class="yr">${yrs}<small>year${yrs === 1 ? "" : "s"} open</small></div>
+    <div class="pn">${p.problem}</div>
+    <div class="pp">posed ${p.precise ? "" : "about "}${p.posed}${p.posed_by ? " by " + p.posed_by : ""}</div>`) + `
+    <div class="cl">${fmtDay(p.announced)} · ${p.sources.join("; ")}</div>
+    <div class="dv">${p.desc}</div>
+    <div class="rt">${badges(p)} ${EVW[p.evidence]} · ${UNW[p.understanding]} · ${AUW[p.autonomy]}</div>
+    <div class="lk"><a href="${doiUrl(p.month)}" target="_blank" rel="noopener">${mlab(p.month)} report →</a></div>`;
+}
+// the rating words wrap in full; only if a card is too short for them, keep the evidence word alone
+function fitRating(card, p) {
+  const rt = card.querySelector(".rt"), lk = card.querySelector(".lk");
+  if (rt && lk && rt.getBoundingClientRect().bottom > lk.getBoundingClientRect().top - 2) rt.innerHTML = `${badges(p)} ${EVW[p.evidence]}`;
+}
+let decks = [], bub = null, hiP = null, lnk = null, found = null;
+function makeDeck(cards, box, parent) {
+  const el = document.createElement("div");
+  el.className = "deck"; Object.assign(el.style, {left: box.left + "px", top: box.top + "px", width: box.w + "px", height: box.h + "px"});
+  const n = cards.length;
+  const cb = document.body.classList.contains("phone") ? 40 : 30;   // the card's bottom margin (CSS .deck .card)
+  for (let i = Math.min(2, n - 1); i >= 1; i--) {
+    const sh = document.createElement("div"); sh.className = "sh";
+    Object.assign(sh.style, {left: 4 * i + "px", top: 4 * i + "px", right: -4 * i + "px", bottom: (cb - 4 * i) + "px"}); el.appendChild(sh);
+  }
+  const card = document.createElement("div"); card.className = "card"; el.appendChild(card);
+  const bar = document.createElement("div"); bar.className = "bar"; el.appendChild(bar);
+  const d = {cards, el, box, i: 0, card};
+  d.show = i => {
+    d.i = (i + n) % n; card.innerHTML = cardHTML(cards[d.i]); fitRating(card, cards[d.i]);
+    bar.innerHTML = n > 1 ? `<button>‹</button><span>${d.i + 1} / ${n}</span><button>›</button><button class="all">all ${n}</button>` : "";
+    if (n > 1) { const b = bar.querySelectorAll("button"); b[0].onclick = () => { d.show(d.i - 1); light(cards[d.i]); };
+      b[1].onclick = () => { d.show(d.i + 1); light(cards[d.i]); }; b[2].onclick = () => openAll(d); }
+  };
+  card.onmouseenter = () => light(cards[d.i]); card.onmouseleave = () => light(null);
+  if (n > 1) {   // swipe left or right to turn the deck
+    let sx = 0, sy = 0;
+    card.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+    card.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+      d.show(d.i + (dx < 0 ? 1 : -1)); light(cards[d.i], false);
+      if (card.animate) card.animate([{transform: `translateX(${dx < 0 ? 36 : -36}px)`, opacity: .4}, {transform: "none", opacity: 1}], {duration: 180, easing: "ease-out"});
+    }, {passive: true});
+  }
+  parent.appendChild(el);   // in the page before the first card is shown, so that fitRating can measure it
+  d.show(cards.indexOf(cards.reduce((a, b) => b.years > a.years ? b : a)));   // the oldest problem on top
+  cards.forEach(p => p.deck = d);
+  return d;
+}
+function openAll(d) {
+  const ps = d.cards, a = ps[0].announced, b = ps.at(-1).announced;
+  document.getElementById("allt").textContent = `${fmtDay(a)}${a === b ? "" : " – " + fmtDay(b)}: ${ps.length} cards`;
+  const g = document.getElementById("allg"); g.innerHTML = "";
+  ps.forEach(p => { const c = document.createElement("div"); c.className = "card"; c.innerHTML = cardHTML(p); g.appendChild(c); fitRating(c, p); });
+  document.getElementById("allpop").style.display = "flex";
+}
+function closeAll() { document.getElementById("allpop").style.display = "none"; }
+// highlight a problem: its bubble, and its deck turned to its card
+function light(p, turn) {
+  if (!p && found) p = found;   // leaving a bubble returns to the current search match
+  if (bub) bub.classed("hi", q => q === p);
+  if (lnk) lnk.clear();
+  if (!p) return;
+  if (turn && p.deck.cards[p.deck.i] !== p) p.deck.show(p.deck.cards.indexOf(p));
+  if (lnk && document.body.classList.contains("phone")) lnk.show(p.x + p.r, p.y, p.deck.box.left, p.deck.box.top + 46, true);
+  else if (lnk) lnk.show(p.x, p.y + p.r, p.deck.box.left + 30, p.deck.box.top);
+}
+
+// shared geometry: radius (area ~ years open), day widths for the bubbles, beeswarm along a time axis
+function radii(half) {
+  const rmin = 3, rmax = Math.min(50, half * 0.34), k = (rmax * rmax - rmin * rmin) / d3.max(pts, p => p.years);
+  pts.forEach(p => p.r = p.marker ? MR : Math.sqrt(rmin * rmin + k * p.years));
+  return y => Math.sqrt(rmin * rmin + k * y);
+}
+function columns(half) {
+  const colW = {};
+  d3.groups(pts, p => p.day).forEach(([d, ps]) => {
+    const area = d3.sum(ps, p => Math.PI * p.r * p.r * (filled(p) ? 1.25 : 0.35));
+    colW[d] = Math.max(2 * d3.max(ps, p => p.r) + 8, area / (2 * half * 0.8) + 8);
+  });
+  return colW;
+}
+function timeAxis(start, minPx, colW, hdr = 0) {
+  const dayX = [], hdrAt = {};
+  let cur = start;
+  for (let d = 0; d < NDAYS; d++) {
+    if (hdr && months.some((m, i) => monthStart(i) === d)) { hdrAt[d] = cur; cur += hdr; }
+    dayX[d] = cur; cur += Math.max(minPx, colW[d] || 0);
+  }
+  dayX[NDAYS] = cur;
+  const xOfDay = f => { const i = Math.max(0, Math.min(NDAYS - 1, Math.floor(f))); return dayX[i] + (dayX[Math.min(NDAYS, i + 1)] - dayX[i]) * (f - i); };
+  return {dayX, xOfDay, hdrAt};
+}
+// static chart's rules: filled bubbles first, largest first; outlines behind, allowed to overlap
+function swarm(dayX, colW, c0, half) {
+  const minDist = (p, q) => filled(p) && filled(q) ? p.r + q.r + 1 : filled(p) || filled(q) ? p.r + q.r - 0.5 * Math.min(p.r, q.r) : 0.35 * (p.r + q.r);
+  const placed = [];
+  pts.slice().sort((a, b) => (filled(b) - filled(a)) || b.r - a.r).forEach(p => {
+    const w = colW[p.day], c = dayX[p.day] + w / 2, hw = Math.max(0, w / 2 - p.r);
+    const near = placed.filter(q => Math.abs(q.t - c) < hw + p.r + q.r + 2);
+    const ts = d3.range(-hw, hw + 0.1, 3).sort((a, b) => Math.abs(a) - Math.abs(b)).map(dt => c + dt);
+    const free = (t, s) => near.every(q => (t - q.t) ** 2 + (s - q.s) ** 2 >= minDist(p, q) ** 2);
+    let done = false;
+    for (let st = 0; !done && st < 4 * half; st += 2)
+      for (const s of st ? [c0 + st, c0 - st] : [c0]) {
+        if (Math.abs(s - c0) + p.r > half && st < 2 * half) continue;
+        const t = ts.find(t => free(t, s));
+        if (t !== undefined) { p.t = t; p.s = s; done = true; break; }
+      }
+    if (!done) { p.t = c; p.s = c0; }
+    placed.push(p);
+  });
+}
+// decks: cards go to evenly spaced slots along the time axis, by their bubble's position
+function deckSlots(t0, pitch) {
+  const slots = d3.groups(pts.slice().sort((a, b) => a.t - b.t || b.years - a.years), p => Math.max(0, Math.floor((p.t - t0) / pitch)));
+  return slots.map(([i, ps]) => ({i, ps: ps.sort((a, b) => a.announced < b.announced ? -1 : a.announced > b.announced ? 1 : b.years - a.years)}));
+}
+function drawBubbles(svg) {
+  const order = pts.slice().sort((a, b) => (filled(a) - filled(b)) || b.r - a.r);
+  const shape = p => p.marker ? `M${p.x},${p.y - MR}L${p.x + MR},${p.y}L${p.x},${p.y + MR}L${p.x - MR},${p.y}Z`
+    : `M${p.x - p.r},${p.y}a${p.r},${p.r} 0 1,0 ${2 * p.r},0a${p.r},${p.r} 0 1,0 ${-2 * p.r},0Z`;
+  bub = svg.append("g").selectAll("path").data(order).join("path").attr("class", "dot").attr("d", shape)
+    .attr("fill", p => filled(p) ? shade(p) : "#fff").attr("fill-opacity", p => filled(p) ? 0.9 : 0)
+    .attr("stroke", shade).attr("stroke-width", 1.3).attr("stroke-dasharray", p => p.precise || p.marker ? null : "3 2.5")
+    .on("mouseenter", (e, p) => light(p, true)).on("mouseleave", () => light(null))
+    .on("click", (e, p) => { light(p, true); if (document.body.classList.contains("phone")) p.deck.el.scrollIntoView({block: "nearest", behavior: "smooth"}); });
+}
+function introHTML(sizeOf) {
+  const sizes = [150, 50, 10].map(y => ({y, r: sizeOf(y)})), R = sizes[0].r;
+  sizes.forEach((s, i) => s.ly = Math.max(2 * R + 4 - 2 * s.r, i ? sizes[i - 1].ly + 14 : 0));   // label rows at least 14px apart
+  const phone = document.body.classList.contains("phone");
+  return `<div><p class="lede">Each bubble is an open problem on which a result was claimed with AI help. The monthly reports of <b>AI and Mathematics Research</b> treat such announcements as claims and rate how well each one is supported.</p>
+      <a class="cta" href="https://doi.org/${latest.doi}" target="_blank" rel="noopener">${latest.title} report →</a>
+      <a class="cta ghost" href="${COMMUNITY}" target="_blank" rel="noopener">All reports on Zenodo</a>
+      <a class="mirl" href="#" onclick="toggleMirror(true);return false">Mirror</a>
+      <p class="muted" style="margin-top:10px">${phone ? "Tap a bubble to see its card; swipe a card for the next one." : "Scroll sideways and hover over a bubble to see its card."}</p></div>
+    <div><div class="keyh">Reading the bubbles</div>
+      <div class="sym">${symbol("A")}<span><b>A</b> machine-checked and matched to the claim</span>
+        ${symbol("B")}<span><b>B</b> confirmed by independent experts or peer review</span>
+        ${symbol("C")}<span><b>C</b> checkable (preprint, code or proof public), not yet confirmed</span>
+        ${symbol("D")}<span><b>D</b> claim only, no checkable artifact</span>
+        ${symbol("dash")}<span>year posed approximate or uncertain</span>
+        ${symbol("mark")}<span>no clear year posed (a better bound, a known theorem formalized, a benchmark, …): a small diamond, not sized</span></div></div>
+    <div><svg width="250" height="${Math.max(2 * R + 8, sizes[2].ly + 8)}">${sizes.map(s => `<circle cx="${R + 2}" cy="${2 * R + 4 - s.r}" r="${s.r}" fill="none" stroke="#777" stroke-width="1.2"/>
+        <polyline points="${R + 2},${2 * R + 4 - 2 * s.r} ${2 * R + 22},${2 * R + 4 - 2 * s.r} ${2 * R + 30},${s.ly}" fill="none" stroke="#999" stroke-width=".6"/>
+        <text x="${2 * R + 34}" y="${s.ly + 4}" font-size="12" fill="#5f6b7a">${s.y} years open</text>`).join("")}</svg></div>
+    <div class="codes"><div><b>Every development is rated [Evidence · Understanding · Autonomy]</b></div>
+      <div><b>Evidence</b>: is it true? A, B, C, D as above; X withdrawn or refuted.</div>
+      <div><b>Understanding</b>: does anyone know why it is true? <b>E</b> explained by someone other than the claimants · <b>P</b> partial · <b>O</b> opaque (formal code or raw output only) · <b>U</b> unclear.</div>
+      <div><b>Autonomy</b>: how the AI worked. <b>Au</b> largely on its own · <b>As</b> with substantial human guidance · <b>U</b> unclear or disputed.</div>
+      <div><a href="#" onclick="toggleKey(true);return false">Full definitions →</a></div></div>`;
+}
+function outroHTML() {
+  return `<h2>Cumulative index</h2>
+    <p>The cumulative index lists every development of the series with its current rating and the history of later changes. It is updated with each report.</p>
+    <a class="cta" href="https://doi.org/${DATA.index.concept_doi}" target="_blank" rel="noopener">Cumulative index →</a>
+    <h3>What is included</h3>
+    <p>The chart shows the developments of the cumulative index, not every AI-credited result. A result found in the monthly searches is included only if it drew independent attention by the report's issue date: it was discussed on a followed blog or tracker, checked, explained or criticized by an independent expert, built on in follow-up work, solved concurrently by others, accepted at a peer-reviewed venue, or covered by the press. Large releases count as one development: OpenAI's 722 manuscripts of October 6, 2026, are one card, and only those of them that others checked, explained or built on have cards of their own. Essays, lectures and other views of mathematicians are in the reports but not in the chart.</p>
+    <p style="margin-top:18px">All reports are archived on Zenodo in the <a href="${COMMUNITY}" target="_blank" rel="noopener">AI and Mathematics Research community</a>, under CC BY 4.0.</p>
+    <p class="muted" style="font-size:14px">The reports are drafted by an AI system from sources selected by the editor and from its own searches, and are reviewed, corrected and approved by the editor, Steven Van Vaerenbergh, who is responsible for their content. This chart is built from the cumulative index, version ${DATA.index.version}.</p>`;
+}
+function monthHeader(m, i, style, parent) {
+  const rp = reportOf(m), el = document.createElement("div");
+  el.className = "mh"; Object.assign(el.style, style);
+  el.innerHTML = `<b>${mlab(m)}</b> ${pts.filter(p => p.month === m && !p.marker).length} problems${(n => n ? ` + ${n} ◆` : "")(pts.filter(p => p.month === m && p.marker).length)} · <a href="https://doi.org/${rp.doi}" target="_blank" rel="noopener">report →</a>`;
+  parent.appendChild(el);
+}
+
+// ------------------------------------------------------------------ desktop and tablet: horizontal
+function buildWide(wide, W, H) {
+  const TH = Math.round(Math.max(H * 0.42, Math.min(H * 0.55, H - 290))), top0 = TH + 12, gap = 14, avail = H - top0 - 8;
+  const lanes = Math.max(1, Math.floor((avail + gap) / (250 + gap))), deckH = Math.min(272, Math.floor((avail + gap) / lanes - gap)), deckW = 280;
+  const rowsY = [54, 71, 88, 105], swTop = 116, swBot = TH - 36, c0 = (swTop + swBot) / 2, half = (swBot - swTop) / 2;
+  const sizeOf = radii(half), colW = columns(half);
+  // opening panel first: its width depends on how many columns its text needs at this height
+  const intro = document.createElement("div");
+  intro.className = "intro"; intro.innerHTML = introHTML(sizeOf); wide.appendChild(intro);
+  let introW = 0;
+  for (let k = 1; k <= 4; k++) {
+    introW = 57 + k * 440 + (k - 1) * 40; intro.style.width = introW + "px";   // padding 56 + border 1
+    if (intro.scrollWidth <= intro.clientWidth + 1) break;
+  }
+  const ax = timeAxis(introW + 30, 10, colW);
+  swarm(ax.dayX, colW, c0, half);
+  pts.forEach(p => { p.x = p.t; p.y = p.s; });
+  // the decks are laid out before the closing panel, so that the panel starts after the last deck, not on top of it
+  const pitch = (deckW + gap) / lanes, t0 = ax.dayX[0], slots = deckSlots(t0, pitch);
+  const deckEnd = d3.max(slots, ({i}) => t0 + i * pitch + deckW) || 0;
+  const OUTRO_X = Math.max(ax.dayX[NDAYS], deckEnd) + 40, OUTRO_W = 460, geo = {width: OUTRO_X + OUTRO_W, xOfDay: ax.xOfDay};
+  backdrop(wide, geo, H, TH);
+  const svg = d3.select(wide).append("svg").attr("width", geo.width).attr("height", TH).style("z-index", 1);
+  drawBubbles(svg);
+  months.forEach((m, i) => monthHeader(m, i, {left: (ax.xOfDay(monthStart(i)) + 14) + "px", top: "12px"}, wide));
+  const lab = svg.append("g"), ends = rowsY.map(() => -Infinity);
+  pts.filter(p => p.years >= 90).sort((a, b) => a.x - b.x).forEach(p => {
+    const name = dec(p.problem).replace(/\s*\([^)]{4,}\)\s*$/, ""), text = `${name.length > 34 ? name.slice(0, 33) + "…" : name} · ${Math.round(p.years)} years`;
+    const t = lab.append("text").attr("x", p.x - 4).attr("font-size", 12.5).attr("fill", "#1f2933").text(text);
+    const w = t.node().getComputedTextLength(), x0 = Math.min(p.x - 4, OUTRO_X - 16 - w);   // never under the closing panel
+    t.attr("x", x0);
+    let row = ends.findIndex(e => e + 12 < x0); if (row < 0) row = ends.indexOf(d3.min(ends));
+    ends[row] = x0 + w; t.attr("y", rowsY[row]);
+    lab.insert("line", "text").attr("x1", p.x).attr("x2", p.x).attr("y1", rowsY[row] + 4).attr("y2", p.y - p.r).attr("stroke", "#b8c2cc").attr("stroke-width", 0.8);
+  });
+  lnk = connector(wide, geo, H);
+  decks = slots.map(({i, ps}) =>
+    makeDeck(ps, {left: t0 + i * pitch, top: top0 + (i % lanes) * (deckH + gap), w: deckW, h: deckH}, wide));
+  const out = document.createElement("div");
+  out.className = "outro"; Object.assign(out.style, {left: OUTRO_X + "px", width: OUTRO_W + "px"});
+  out.innerHTML = outroHTML(); wide.appendChild(out);
+  return geo;
+}
+
+// ------------------------------------------------------------------ phone: vertical, time runs downwards
+function buildPhone(wide, W) {
+  wide.style.width = W + "px";
+  const intro = document.createElement("div"); intro.className = "intro"; wide.appendChild(intro);
+  const strip = Math.max(130, Math.round(W * 0.38)), half = strip / 2 - 8, deckW = W - strip - 14, deckH = 300, gap = 12;
+  const sizeOf = radii(half);
+  intro.innerHTML = introHTML(sizeOf);
+  const tl = document.createElement("div"); tl.style.position = "relative"; wide.appendChild(tl);
+  const colW = columns(half), HDR = 64;
+  // lay out the timeline and the decks; if a month's decks do not fit in its stretch of time, give each day more room and retry
+  const pitch = deckH + gap;
+  let ax, total, slots, tops;
+  for (const minPx of [6, 8, 10, 13, 16, 20, 26, 34, 44, 56]) {
+    ax = timeAxis(10, minPx, colW, HDR);
+    swarm(ax.dayX, colW, strip / 2, half);
+    pts.forEach(p => { p.x = p.s; p.y = p.t; });
+    total = ax.dayX[NDAYS] + 20; slots = []; tops = [];
+    let overflow = 0;
+    months.forEach((m, mi) => {   // each month's decks start below its header and must end before the next header
+      const start = ax.hdrAt[monthStart(mi)] + HDR + 6, end = mi + 1 < months.length ? ax.hdrAt[monthStart(mi + 1)] - gap : Infinity;
+      // as many decks as fit between the headers, spread evenly; each takes the cards of its stretch of time
+      const region = Math.min(end, total) - start, k = Math.max(1, Math.floor((region + gap) / pitch)), band = region / k;
+      const mine = pts.filter(p => p.month === m);
+      if (region < deckH || k < Math.ceil(mine.length / 20)) overflow++;   // too little room: about 20 cards per deck at most
+      const groups = d3.groups(mine.sort((a, b) => a.t - b.t || b.years - a.years),
+                               p => Math.max(0, Math.min(k - 1, Math.floor((p.t - start) / band))));
+      groups.forEach(([i, g]) => {
+        tops.push(start + i * band);
+        slots.push({ps: g.sort((a, b) => a.announced < b.announced ? -1 : a.announced > b.announced ? 1 : b.years - a.years)});
+      });
+    });
+    if (!overflow) break;
+  }
+  const height = Math.max(total, d3.max(tops) + deckH + 24);
+  tl.style.height = height + "px";
+  const svg = d3.select(tl).append("svg").attr("width", W).attr("height", height).style("position", "absolute").style("left", 0).style("top", 0);
+  months.forEach((m, i) => { const y0 = ax.hdrAt[monthStart(i)], y1 = i + 1 < months.length ? ax.hdrAt[monthStart(i + 1)] : total;
+    if (i % 2) svg.append("rect").attr("x", 0).attr("y", y0).attr("width", W).attr("height", y1 - y0).attr("fill", "#f6f8fa"); });
+  d3.timeMonday.range(T0, T1).forEach(d => { const y = ax.xOfDay(d3.timeDay.count(T0, d));
+    svg.append("text").attr("x", 4).attr("y", y + 4).attr("font-size", 10.5).attr("fill", "#9aa5b1").text(d3.timeFormat("%b %-d")(d)); });
+  drawBubbles(svg);
+  months.forEach((m, i) => monthHeader(m, i, {top: ax.hdrAt[monthStart(i)] + "px"}, tl));
+  lnk = connector(tl, {width: W}, height);
+  decks = slots.map(({ps}, k) => makeDeck(ps, {left: strip + 6, top: tops[k], w: deckW, h: deckH}, tl));
+  const out = document.createElement("div"); out.className = "outro"; out.innerHTML = outroHTML(); wide.appendChild(out);
+}
+
+// ------------------------------------------------------------------ engine: pick the layout, rebuild on resize
+const sc = document.getElementById("sc"), wide = document.getElementById("wide");
+let mode = null, geo = null;
+const MW = 240, mm = d3.select("#mini").append("svg").attr("width", MW).attr("height", 28), nav = document.getElementById("mjump");
+nav.innerHTML = months.map(m => `<button data-m="${m}">${mlab(m)}</button>`).join("");
+nav.querySelectorAll("button").forEach(b => b.onclick = () => sc.scrollTo({left: geo.xOfDay(dayOf(b.dataset.m + "-01")) - 30, behavior: "smooth"}));
+function onScroll() {
+  if (mode !== "wide") return;
+  const k = MW / geo.width;
+  mm.select("rect.vp").attr("x", sc.scrollLeft * k).attr("width", Math.max(6, sc.clientWidth * k));
+  const mid = sc.scrollLeft + sc.clientWidth / 2; let cur = months[0];
+  months.forEach((m, i) => { if (geo.xOfDay(monthStart(i)) <= mid) cur = m; });
+  nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === cur));
+}
+sc.addEventListener("scroll", onScroll);
+sc.addEventListener("wheel", e => {
+  if (mode === "wide" && Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.target.closest(".vscroll, .outro")) { sc.scrollLeft += e.deltaY; e.preventDefault(); }
+}, {passive: false});
+mm.on("click", e => { if (mode === "wide") { const [mx] = d3.pointer(e); sc.scrollTo({left: mx * geo.width / MW - sc.clientWidth / 2, behavior: "smooth"}); } });
+let render = function () {
+  const W = sc.clientWidth, H = sc.clientHeight, m = innerWidth < 760 ? "phone" : "wide";
+  const frac = geo && mode === m && mode === "wide" ? sc.scrollLeft / geo.width : 0;
+  mode = m; document.body.classList.toggle("phone", m === "phone");
+  wide.innerHTML = ""; wide.style.height = ""; bub = null; lnk = null;
+  if (m === "wide") {
+    geo = buildWide(wide, W, H); wide.style.width = geo.width + "px"; wide.style.height = "100%"; sc.scrollLeft = frac * geo.width;
+    mm.selectAll("*").remove(); const k = MW / geo.width;
+    months.forEach((mo, i) => { const x = geo.xOfDay(monthStart(i)) * k;
+      mm.append("line").attr("x1", x).attr("x2", x).attr("y1", 3).attr("y2", 25).attr("stroke", "#c9d1da");
+      mm.append("text").attr("x", x + 3).attr("y", 18).attr("font-size", 10).attr("fill", "#5f6b7a").text(mlab(mo).slice(0, 3)); });
+    mm.append("rect").attr("class", "vp").attr("y", 2).attr("height", 24).attr("rx", 3).attr("fill", "rgba(43,108,176,.14)").attr("stroke", "#2b6cb0");
+    onScroll();
+  } else { geo = null; buildPhone(wide, W); }
+}
+let rt, lastW = innerWidth; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (mode === "wide" || innerWidth !== lastW) { lastW = innerWidth; render(); } }, 200); });
+render();
+
+// ------------------------------------------------------------------ search: what the cards show, ignoring case, accents and punctuation
+const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const plain = h => { const e = document.createElement("div"); e.innerHTML = h; return e.textContent; };
+pts.forEach(p => p.hay = " " + norm(plain([p.problem, p.posed, p.posed_by, p.sources.join(" "), p.desc, mlab(p.month)].join(" "))) + " ");
+let hits = [], hitI = -1;
+function search(jump) {
+  const words = norm(document.getElementById("q").value).split(" ").filter(Boolean);
+  hits = words.length ? pts.filter(p => words.every(w => p.hay.includes(" " + w) || (w.length > 2 && p.hay.includes(w))))
+                          .sort((a, b) => a.day - b.day || b.years - a.years) : [];
+  if (bub) bub.classed("dim", p => words.length > 0 && !hits.includes(p));
+  document.getElementById("qn").textContent = !words.length ? "" : hits.length ? `${hits.length} match${hits.length > 1 ? "es" : ""}` : "no match";
+  hitI = -1; found = null;
+  if (jump && hits.length) next(1); else light(null);
+}
+function next(step) {
+  if (!hits.length) return;
+  hitI = (hitI + step + hits.length) % hits.length; found = hits[hitI];
+  if (hits.length > 1) document.getElementById("qn").textContent = `${hitI + 1} of ${hits.length}`;
+  light(found, true);
+  if (mode === "wide") sc.scrollTo({left: Math.max(0, Math.min(found.x, found.deck.box.left) - sc.clientWidth / 3), behavior: "smooth"});
+  else found.deck.el.scrollIntoView({block: "center", behavior: "smooth"});
+}
+const qi = document.getElementById("q");
+let qt; qi.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => search(true), 250); });
+qi.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); next(e.shiftKey ? -1 : 1); }
+  if (e.key === "Escape") { qi.value = ""; search(false); qi.blur(); document.getElementById("srch").classList.remove("open"); }
+});
+document.getElementById("qb").onclick = () => {   // on the phone the magnifier opens the box, and closes and clears it
+  const s = document.getElementById("srch"); s.classList.toggle("open");
+  if (s.classList.contains("open")) qi.focus(); else { qi.value = ""; search(false); }
+};
+const render0 = render; render = () => { render0(); if (qi.value) { const f = found; search(false); if (f) { found = f; light(f, true); } } };
+</script>
+</body>
+</html>
