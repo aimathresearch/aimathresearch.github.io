@@ -695,6 +695,16 @@ document.getElementById("qb").onclick = () => {   // on the phone the magnifier 
   const s = document.getElementById("srch"); s.classList.toggle("open");
   if (s.classList.contains("open")) qi.focus(); else { qi.value = ""; search(false); }
 };
+// Ctrl+F (Cmd+F on a Mac) goes to the site's search box; pressed again while the box has focus, it opens the browser's own find
+const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+qi.title = `Search the cards (${mac ? "⌘F" : "Ctrl+F"})`;
+document.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "f" || e.altKey || e.shiftKey || !(mac ? e.metaKey : e.ctrlKey)) return;
+  if (document.activeElement === qi) return;
+  e.preventDefault();
+  document.getElementById("srch").classList.add("open");
+  qi.focus(); qi.select();
+});
 const render0 = render; render = () => { render0(); if (qi.value) { const f = found; search(false); if (f) { found = f; light(f, true); } } };
 </script>
 </body>
