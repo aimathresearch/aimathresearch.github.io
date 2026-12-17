@@ -75,6 +75,9 @@
   .card .rt { font-size: 12px; line-height: 1.45; color: #5f6b7a; margin-top: 5px; }
   .card .lk { position: absolute; left: 11px; right: 11px; bottom: 7px; font-size: 13px; display: flex; justify-content: space-between; }
   .card .lk .mirror { color: #5f6b7a; font-size: 12px; }
+  .card .rp { position: absolute; top: 9px; right: 11px; font-size: 13px; background: #fff; padding-left: 6px; }
+  .card .kd { padding-right: 104px; }
+  .card .lk .ev { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9aa5b1; }
   #allpop { position: fixed; left: 4vw; right: 4vw; bottom: 3vh; top: 22vh; background: #f6f8fa; border: 1px solid #cfd6de; border-radius: 12px; z-index: 40;
             box-shadow: 0 16px 40px rgba(0,0,0,.25); display: none; flex-direction: column; }
   #allpop .head { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dde3ea; background: #fff; border-radius: 12px 12px 0 0; }
@@ -363,7 +366,8 @@ function cardHTML(p) {
     <div class="cl">${fmtDay(p.announced)} · ${p.sources.join("; ")}</div>
     <div class="dv">${p.desc}</div>
     <div class="rt">${badges(p)} ${EVW[p.evidence]} · ${UNW[p.understanding]} · ${AUW[p.autonomy]}</div>
-    <div class="lk"><a href="${doiUrl(p.month)}" target="_blank" rel="noopener">${mlab(p.month)} report →</a></div>`;
+    <a class="rp" href="${doiUrl(p.month)}" target="_blank" rel="noopener">${mlab(p.month)} report →</a>
+    ${p.links && p.links.length ? `<div class="lk"><span class="ev">${p.links.map(([t, u, q]) => `<a href="${u}" target="_blank" rel="noopener"${q ? ` title="${q}"` : ""}>${t}</a>`).join(" · ")}</span></div>` : ""}`;
 }
 // the rating words wrap in full; only if a card is too short for them, keep the evidence word alone
 function fitRating(card, p) {
@@ -507,7 +511,7 @@ function introHTML(sizeOf) {
       <div><b>Evidence</b>: is it true? A, B, C, D as above; X withdrawn or refuted.</div>
       <div><b>Understanding</b>: does anyone know why it is true? <b>E</b> explained by someone other than the claimants · <b>P</b> partial · <b>O</b> opaque (formal code or raw output only) · <b>U</b> unclear.</div>
       <div><b>Autonomy</b>: how the AI worked. <b>Au</b> largely on its own · <b>As</b> with substantial human guidance · <b>U</b> unclear or disputed.</div>
-      <div><a href="#" onclick="toggleKey(true);return false">Full definitions →</a></div></div>`;
+      <div><a href="#" onclick="toggleKey(true);return false">Key to the ratings →</a></div></div>`;
 }
 function outroHTML() {
   return `<h2>Cumulative index</h2>
@@ -515,6 +519,12 @@ function outroHTML() {
     <a class="cta" href="https://doi.org/${DATA.index.concept_doi}" target="_blank" rel="noopener">Cumulative index →</a>
     <h3>What is included</h3>
     <p>The chart shows the developments of the cumulative index, not every AI-credited result. A result found in the monthly searches is included only if it drew independent attention by the report's issue date: it was discussed on a followed blog or tracker, checked, explained or criticized by an independent expert, built on in follow-up work, solved concurrently by others, accepted at a peer-reviewed venue, or covered by the press. Large releases count as one development: OpenAI's 722 manuscripts of October 6, 2026, are one card, and only those of them that others checked, explained or built on have cards of their own. Essays, lectures and other views of mathematicians are in the reports but not in the chart.</p>
+    <h3>Links on the cards</h3>
+    <p>Where they exist, a card links to the paper, to the formal proof (Lean, Isabelle, Coq) or verification code, and to the source in which someone states that the formal statement is the claimed result. Hover over a statement-match link to read the quotation.</p>
+    <h3>How to cite</h3>
+    <p>Cite the cumulative index or a monthly report by its DOI, not this website: Van Vaerenbergh, S. (2026). <i>AI and Mathematics Research: Cumulative Index</i>. Zenodo. <a href="https://doi.org/${DATA.index.concept_doi}" target="_blank" rel="noopener">https://doi.org/${DATA.index.concept_doi}</a></p>
+    <h3>Corrections</h3>
+    <p>Found an error? <a href="https://github.com/aimathresearch/aimathresearch.github.io/issues" target="_blank" rel="noopener">Report it on GitHub</a>.</p>
     <p style="margin-top:18px">All reports are archived on Zenodo in the <a href="${COMMUNITY}" target="_blank" rel="noopener">AI and Mathematics Research community</a>, under CC BY 4.0.</p>
     <p class="muted" style="font-size:14px">The reports are drafted by an AI system from sources selected by the editor and from its own searches, and are reviewed, corrected and approved by the editor, Steven Van Vaerenbergh, who is responsible for their content. This chart is built from the cumulative index, version ${DATA.index.version}.</p>`;
 }
