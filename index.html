@@ -80,6 +80,8 @@
   .card .lk .mirror { color: #5f6b7a; font-size: 12px; }
   .card .rp { position: absolute; top: 9px; right: 11px; font-size: 13px; background: #fff; padding-left: 6px; }
   .card .kd { padding-right: 104px; }
+  .card .yr { display: flex; align-items: baseline; }   /* the report link sits on the baseline of "years open" */
+  .card .yr .rp { position: static; margin-left: auto; padding-left: 6px; font: 13px Arial, sans-serif; white-space: nowrap; }
   .card .lk .ev { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9aa5b1; }
   #allpop { position: fixed; left: 4vw; right: 4vw; bottom: 3vh; top: 22vh; background: #f6f8fa; border: 1px solid #cfd6de; border-radius: 12px; z-index: 40;
             box-shadow: 0 16px 40px rgba(0,0,0,.25); display: none; flex-direction: column; }
@@ -362,14 +364,14 @@ function symbol(kind) {
 // One card design, used in the decks and in the "all" view: everything the page says about a problem.
 function cardHTML(p) {
   const yrs = p.years < 1 ? "<1" : Math.round(p.years);
-  return (p.marker ? `<div class="kd">◆ ${KIND[p.kind]}</div>
-    <div class="pn">${p.problem}</div>` : `<div class="yr">${yrs}<small>year${yrs === 1 ? "" : "s"} open</small></div>
+  const rp = `<a class="rp" href="${doiUrl(p.month)}" target="_blank" rel="noopener">${mlab(p.month)} report →</a>`;
+  return (p.marker ? `<div class="kd">◆ ${KIND[p.kind]}</div>${rp}
+    <div class="pn">${p.problem}</div>` : `<div class="yr">${yrs}<small>year${yrs === 1 ? "" : "s"} open</small>${rp}</div>
     <div class="pn">${p.problem}</div>
     <div class="pp">posed ${p.precise ? "" : "about "}${p.posed}${p.posed_by ? " by " + p.posed_by : ""}</div>`) + `
     <div class="cl">${fmtDay(p.announced)} · ${p.sources.join("; ")}</div>
     <div class="dv">${p.desc}</div>
     <div class="rt">${badges(p)} ${EVW[p.evidence]} · ${UNW[p.understanding]} · ${AUW[p.autonomy]}</div>
-    <a class="rp" href="${doiUrl(p.month)}" target="_blank" rel="noopener">${mlab(p.month)} report →</a>
     ${p.links && p.links.length ? `<div class="lk"><span class="ev">${p.links.map(([t, u, q]) => `<a href="${u}" target="_blank" rel="noopener"${q ? ` title="${q}"` : ""}>${t}</a>`).join(" · ")}</span></div>` : ""}`;
 }
 // the rating words wrap in full; only if a card is too short for them, keep the evidence word alone
