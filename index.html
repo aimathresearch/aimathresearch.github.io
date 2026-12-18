@@ -30,6 +30,9 @@
   #qn { font-size: 12.5px; color: #5f6b7a; white-space: nowrap; min-width: 0; }
   #qb { display: none; border: none; background: none; color: #2b6cb0; cursor: pointer; padding: 4px; }
   .dot.dim { opacity: .12; }
+  /* a clicked bubble pins its card: the card stays while the pointer crosses other bubbles */
+  .deck.pinned .card { border-color: #1f2933; box-shadow: 0 0 0 2px #1f2933, 0 6px 18px rgba(0,0,0,.18); }
+  .dot.pin, .dot.pin.hi { stroke: #1f2933; stroke-width: 3px; }
   body.phone #qb { display: block; } body.phone #q, body.phone #qn { display: none; }
   body.phone #srch.open { position: absolute; inset: 0; background: #fff; padding: 0 12px; z-index: 2; }
   body.phone #srch.open #q { display: block; flex: 1; width: auto; min-width: 0; font-size: 16px; } body.phone #srch.open #qn { display: inline; }
@@ -374,7 +377,11 @@ function fitRating(card, p) {
   const rt = card.querySelector(".rt"), lk = card.querySelector(".lk");
   if (rt && lk && rt.getBoundingClientRect().bottom > lk.getBoundingClientRect().top - 2) rt.innerHTML = `${badges(p)} ${EVW[p.evidence]}`;
 }
-let decks = [], bub = null, hiP = null, lnk = null, found = null;
+let decks = [], bub = null, hiP = null, lnk = null, found = null, pin = null;
+function setPin(p) {   // pin (or, with null, unpin) a problem's card
+  pin = p; decks.forEach(d => d.el.classList.toggle("pinned", !!p && p.deck === d));
+  if (bub) bub.classed("pin", q => q === p);
+}
 function makeDeck(cards, box, parent) {
   const el = document.createElement("div");
   el.className = "deck"; Object.assign(el.style, {left: box.left + "px", top: box.top + "px", width: box.w + "px", height: box.h + "px"});
@@ -390,9 +397,10 @@ function makeDeck(cards, box, parent) {
   d.show = i => {
     d.i = (i + n) % n; card.innerHTML = cardHTML(cards[d.i]); fitRating(card, cards[d.i]);
     bar.innerHTML = n > 1 ? `<button>‹</button><span>${d.i + 1} / ${n}</span><button>›</button><button class="all">all ${n}</button>` : "";
-    if (n > 1) { const b = bar.querySelectorAll("button"); b[0].onclick = () => { d.show(d.i - 1); light(cards[d.i]); };
-      b[1].onclick = () => { d.show(d.i + 1); light(cards[d.i]); }; b[2].onclick = () => openAll(d); }
+    if (n > 1) { const b = bar.querySelectorAll("button"); b[0].onclick = () => turnTo(d.i - 1);
+      b[1].onclick = () => turnTo(d.i + 1); b[2].onclick = () => openAll(d); }
   };
+  const turnTo = i => { d.show(i); if (pin && pin.deck === d) setPin(cards[d.i]); light(cards[d.i]); };   // turning a pinned deck moves the pin
   card.onmouseenter = () => light(cards[d.i]); card.onmouseleave = () => light(null);
   if (n > 1) {   // swipe left or right to turn the deck
     let sx = 0, sy = 0;
@@ -400,7 +408,7 @@ function makeDeck(cards, box, parent) {
     card.addEventListener("touchend", e => {
       const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) < 40 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-      d.show(d.i + (dx < 0 ? 1 : -1)); light(cards[d.i], false);
+      turnTo(d.i + (dx < 0 ? 1 : -1));
       if (card.animate) card.animate([{transform: `translateX(${dx < 0 ? 36 : -36}px)`, opacity: .4}, {transform: "none", opacity: 1}], {duration: 180, easing: "ease-out"});
     }, {passive: true});
   }
@@ -419,7 +427,8 @@ function openAll(d) {
 function closeAll() { document.getElementById("allpop").style.display = "none"; }
 // highlight a problem: its bubble, and its deck turned to its card
 function light(p, turn) {
-  if (!p && found) p = found;   // leaving a bubble returns to the current search match
+  if (!p) p = pin || found;   // leaving a bubble returns to the pinned card, else to the current search match
+  else if (pin && p !== pin && p.deck === pin.deck) p = pin;   // other bubbles of a pinned deck do not turn it
   if (bub) bub.classed("hi", q => q === p);
   if (lnk) lnk.clear();
   if (!p) return;
@@ -486,7 +495,7 @@ function drawBubbles(svg) {
     .attr("fill", p => filled(p) ? shade(p) : "#fff").attr("fill-opacity", p => filled(p) ? 0.9 : 0)
     .attr("stroke", shade).attr("stroke-width", 1.3).attr("stroke-dasharray", p => p.precise || p.marker ? null : "3 2.5")
     .on("mouseenter", (e, p) => light(p, true)).on("mouseleave", () => light(null))
-    .on("click", (e, p) => { light(p, true); if (document.body.classList.contains("phone")) p.deck.el.scrollIntoView({block: "nearest", behavior: "smooth"}); });
+    .on("click", (e, p) => { setPin(pin === p ? null : p); light(p, true); if (document.body.classList.contains("phone")) p.deck.el.scrollIntoView({block: "nearest", behavior: "smooth"}); });
 }
 function introHTML(sizeOf) {
   const sizes = [150, 50, 10].map(y => ({y, r: sizeOf(y)})), R = sizes[0].r;
@@ -496,7 +505,7 @@ function introHTML(sizeOf) {
       <a class="cta" href="https://doi.org/${latest.doi}" target="_blank" rel="noopener">${latest.title} report →</a>
       <a class="cta ghost" href="${COMMUNITY}" target="_blank" rel="noopener">All reports on Zenodo</a>
       <a class="mirl" href="#" onclick="toggleMirror(true);return false">Mirror</a>
-      <p class="muted" style="margin-top:10px">${phone ? "Tap a bubble to see its card; swipe a card for the next one." : "Scroll sideways and hover over a bubble to see its card."}</p></div>
+      <p class="muted" style="margin-top:10px">${phone ? "Tap a bubble to see its card; swipe a card for the next one." : "Scroll sideways and hover over a bubble to see its card; click it to keep the card in place while you move to its links."}</p></div>
     <div><div class="keyh">Reading the bubbles</div>
       <div class="sym">${symbol("A")}<span><b>A</b> machine-checked and matched to the claim</span>
         ${symbol("B")}<span><b>B</b> confirmed by independent experts or peer review</span>
@@ -686,7 +695,7 @@ function next(step) {
   else found.deck.el.scrollIntoView({block: "center", behavior: "smooth"});
 }
 const qi = document.getElementById("q");
-let qt; qi.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => search(true), 250); });
+let qt; qi.addEventListener("input", () => { setPin(null); clearTimeout(qt); qt = setTimeout(() => search(true), 250); });
 qi.addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); next(e.shiftKey ? -1 : 1); }
   if (e.key === "Escape") { qi.value = ""; search(false); qi.blur(); document.getElementById("srch").classList.remove("open"); }
@@ -705,7 +714,11 @@ document.addEventListener("keydown", e => {
   document.getElementById("srch").classList.add("open");
   qi.focus(); qi.select();
 });
-const render0 = render; render = () => { render0(); if (qi.value) { const f = found; search(false); if (f) { found = f; light(f, true); } } };
+// a click outside the bubbles and cards, or Escape, unpins
+document.addEventListener("click", e => {   // the path, not the target: turning a deck replaces the button that was clicked
+  if (pin && !e.composedPath().some(n => n.matches && n.matches(".dot, .deck, #allpop"))) { setPin(null); light(null); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && pin && document.activeElement !== qi) { setPin(null); light(null); } });
+const render0 = render; render = () => { render0(); if (pin) { setPin(pin); light(pin, true); } if (qi.value) { const f = found; search(false); if (f) { found = f; light(f, true); } } };
 </script>
 </body>
 </html>
