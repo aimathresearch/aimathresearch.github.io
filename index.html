@@ -352,7 +352,7 @@ function toggleKey(on) {
 }
 document.getElementById("keyb").onclick = () => toggleKey();
 function toggleMirror(on) { document.getElementById("mirpop").style.display = on ? "block" : "none"; }
-document.getElementById("mirlist").innerHTML = DATA.reports.slice().reverse().map(r =>
+document.getElementById("mirlist").innerHTML = DATA.reports.map(r =>  // chronological, as the timeline (editor, 2026-12-31)
   `<li><a href="${r.pdf}" target="_blank">${r.title} report</a> <span class="muted">(version ${r.version})</span></li>`).join("") +
   `<li><a href="${DATA.index.pdf}" target="_blank">Cumulative index</a> <span class="muted">(version ${DATA.index.version})</span></li>`;
 function symbol(kind) {
